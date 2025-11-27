@@ -1,0 +1,16 @@
+Best model: rf
+AUC: 1.0
+
+Classification report:
+              precision    recall  f1-score   support
+
+           0     1.0000    1.0000    1.0000       819
+           1     1.0000    1.0000    1.0000       181
+
+    accuracy                         1.0000      1000
+   macro avg     1.0000    1.0000    1.0000      1000
+weighted avg     1.0000    1.0000    1.0000      1000
+
+Confusion matrix:
+[[819   0]
+ [  0 181]]

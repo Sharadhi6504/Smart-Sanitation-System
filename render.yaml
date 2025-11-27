@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: early-odor-predictor
+    env: docker
+    branch: main
+    plan: free
+    dockerfilePath: Dockerfile
+    buildCommand: curl -sSL "$MODEL_URL" -o early_odor_model_time_split.joblib || true
+    instanceType: starter
+    # envVars can be set here or in the Render dashboard for secret values
+    envVars:
+      - key: MODEL_PATH
+        value: /app/early_odor_model_time_split.joblib
+      - key: MODEL_URL
+        value: "" # set to model download URL if not committing model to repo
+      - key: API_KEY
+        value: "REPLACE_WITH_REAL_KEY"
