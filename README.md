@@ -1,58 +1,74 @@
-# Train early-odor model
+# 🚿 Smart Sanitation System — Early Odor Detection
 
-Files added:
+An end-to-end Machine Learning and IoT solution designed to monitor sanitation environments and predict `early_odor_buildup` using sensor telemetry.
 
-- `train_model.py` — script to train a classifier for `early_odor_buildup`.
-- `requirements.txt` — Python dependencies.
+---
 
-Quick start (PowerShell):
+## 📌 Key Features
 
-1. Install dependencies:
+* **Early Odor Detection:** Machine Learning model trained to predict odor buildup before it becomes severe.
+* **Automated Model Selection:** Evaluates multiple algorithms (such as Logistic Regression and Random Forest) using ROC-AUC metrics to select the best performer.
+* **Feature Engineering:** Extracts time-based features from timestamped sensor telemetry to boost accuracy.
+* **Production Pipeline:** Encapsulates preprocessors and model estimators into a single reusable pipeline.
+* **Cloud & Container Ready:** Configured for light repository size by pulling model artifacts dynamically during Docker builds or deployment (e.g., Render).
 
+---
+
+## 🛠️ Project Structure
+
+* `train_model.py` — Script to load data, engineer time features, evaluate models, and export the top pipeline.
+* `app.py` — Inference script / API entry point for serving predictions.
+* `requirements.txt` — Project dependencies.
+
+---
+
+## 🚀 Getting Started
+
+### 1. Install Dependencies
 ```powershell
 python -m pip install --upgrade pip
-python -m pip install -r C:\Users\Shrads\mini\requirements.txt
+python -m pip install -r requirements.txt
+
 ```
 
-2. Train model (example):
+### 2. Train the Model
+
+Run the training script by supplying your data paths:
 
 ```powershell
-python C:\Users\Shrads\mini\train_model.py \
-  --input "C:\Users\Shrads\Downloads\ML\sensor_training_data.csv.gz" \
-  --out-model "C:\Users\Shrads\mini\early_odor_model.joblib" \
-  --out-report "C:\Users\Shrads\mini\training_report.txt"
+python train_model.py \
+  --input "data/sensor_training_data.csv.gz" \
+  --out-model "early_odor_model.joblib" \
+  --out-report "training_report.txt"
+
 ```
 
-3. Use the model in your application (example):
+### 3. Run Inference
+
+To use the trained model inside your application:
 
 ```python
 import joblib
-model = joblib.load(r"C:\Users\Shrads\mini\early_odor_model.joblib")
-# prepare a DataFrame with the same features used during training
-# then call model.predict(X_new) or model.predict_proba(X_new)
+
+# Load pipeline (includes preprocessing steps)
+model = joblib.load("early_odor_model.joblib")
+
+# Pass a DataFrame with matching telemetry features
+predictions = model.predict(X_new)
+probabilities = model.predict_proba(X_new)
+
 ```
 
-Notes and suggestions:
-- The script trains a LogisticRegression and a RandomForest and selects the best by ROC-AUC.
-- It engineers simple time features from `timestamp`. If you want additional features,
-  modify `load_and_engineer` in `train_model.py`.
-- For production, consider persisting preprocessing using a `ColumnTransformer` inside
-  the saved pipeline (this script already embeds the preprocessor in the pipeline).
+---
 
-Deploy notes (Option B — keep model out of repo)
- - Upload your trained model `early_odor_model_time_split.joblib` to a private location
-   (e.g., a GitHub Release or private S3 bucket) and obtain a download URL (`MODEL_URL`).
- - The provided `Dockerfile` accepts a build-time `MODEL_URL` and will download the model
-   into `/app/early_odor_model_time_split.joblib` during image build. Alternatively set
-   the `MODEL_URL` environment variable in Render and configure the service to use it.
+## 🐳 Deployment (Docker & Render)
 
-Example Render setup using `MODEL_URL` (secure):
-  - In the Render dashboard for your Web Service, set the environment variable `MODEL_URL`
-    to the private/signed URL for the model asset and add `API_KEY` as a secret.
-  - In the Render build settings, set the `MODEL_URL` build argument if required by your
-    build pipeline. If Render doesn't allow build args via UI, you can modify the app
-    to download the model at startup using `MODEL_URL` env var (simple change to `app.py`).
+To avoid storing large binary model files in the git repository, models are fetched securely at runtime or build time.
 
-If you want, I can modify `app.py` to fetch the model at startup from `MODEL_URL` instead
-of requiring it be present at build time — this is useful when using private storage with
-short-lived presigned URLs.
+* **Environment Setup:** Set the `MODEL_URL` environment variable to point to your hosted `.joblib` model file (e.g., GitHub Release asset or S3 bucket).
+* **API Security:** Define an `API_KEY` secret variable in your host environment to secure your endpoints.
+* **Docker / Cloud Build:** Ensure your deployment container fetches `MODEL_URL` during startup or image construction to serve inference seamlessly.
+
+```
+
+```
